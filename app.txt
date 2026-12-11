@@ -1,0 +1,17 @@
+app.py · FitBuddy
+========================================
+
+ΤΙ ΚΑΝΕΙ
+Το FitBuddy ως API. POST /chat δέχεται {"message": "..."} και επιστρέφει ChatResponse
+(intent, sensitive, model_used, reply, tools_called, workout). GET /health για έλεγχο.
+
+ΠΩΣ ΤΟ ΤΡΕΧΕΤΕ
+Στο terminal του project, με ενεργό το .venv:
+  uvicorn app:app --reload
+  και στον browser: http://127.0.0.1:8000/docs
+
+Ή με Docker: docker compose up --build (README, Τρόπος Α).
+
+ΤΙ ΧΡΕΙΑΖΕΤΑΙ
+- Ollama ανοιχτό με το gemma3:4b (ollama pull gemma3:4b).
+- Κλειδί Anthropic στο .env για τα μη ευαίσθητα μηνύματα. Χωρίς κλειδί, αυτά επιστρέφουν 503.
