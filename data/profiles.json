@@ -1,0 +1,40 @@
+[
+  {
+    "id": "maria",
+    "name": "Μαρία (φανταστική)",
+    "level": "αρχάρια",
+    "goal": "γενική δύναμη, 3 προπονήσεις την εβδομάδα στο γυμναστήριο",
+    "history": [
+      {"day": "2026-11-24", "name": "Squat", "sets": 3, "reps": 8, "weight_kg": 40},
+      {"day": "2026-11-24", "name": "Bench Press", "sets": 3, "reps": 8, "weight_kg": 30},
+      {"day": "2026-12-01", "name": "Squat", "sets": 3, "reps": 8, "weight_kg": 42.5},
+      {"day": "2026-12-01", "name": "Bench Press", "sets": 3, "reps": 8, "weight_kg": 32.5},
+      {"day": "2026-12-08", "name": "Squat", "sets": 3, "reps": 8, "weight_kg": 45},
+      {"day": "2026-12-08", "name": "Bench Press", "sets": 3, "reps": 8, "weight_kg": 32.5, "rpe": 9}
+    ]
+  },
+  {
+    "id": "nikos",
+    "name": "Νίκος (φανταστικός)",
+    "level": "μεσαίος",
+    "goal": "δύναμη στα βασικά σηκώματα",
+    "history": [
+      {"day": "2026-12-02", "name": "Deadlift", "sets": 5, "reps": 5, "weight_kg": 120},
+      {"day": "2026-12-04", "name": "Squat", "sets": 5, "reps": 5, "weight_kg": 100},
+      {"day": "2026-12-09", "name": "Deadlift", "sets": 5, "reps": 5, "weight_kg": 122.5},
+      {"day": "2026-12-11", "name": "Squat", "sets": 5, "reps": 5, "weight_kg": 102.5, "rpe": 9}
+    ]
+  },
+  {
+    "id": "dimitris",
+    "name": "Δημήτρης (φανταστικός)",
+    "level": "αρχάριος",
+    "goal": "προπόνηση στο σπίτι χωρίς εξοπλισμό",
+    "history": [
+      {"day": "2026-12-03", "name": "Push-up", "sets": 3, "reps": 8},
+      {"day": "2026-12-03", "name": "Plank", "sets": 3, "reps": 30},
+      {"day": "2026-12-10", "name": "Push-up", "sets": 3, "reps": 10},
+      {"day": "2026-12-10", "name": "Lunge", "sets": 3, "reps": 10}
+    ]
+  }
+]

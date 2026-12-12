@@ -65,6 +65,17 @@ def test_programs_only_use_library_exercises():
                 assert tools.find_exercise(item["exercise"]) is not None, item["exercise"]
 
 
+def test_profiles_and_samples_are_consistent():
+    profiles = json.loads((tools.DATA_DIR / "profiles.json").read_text(encoding="utf-8"))
+    assert len(profiles) == 3
+    for profile in profiles:
+        for row in profile["history"]:
+            assert tools.find_exercise(row["name"])["name_en"] == row["name"], row["name"]
+    lines = (tools.DATA_DIR.parent / "samples" / "messages.txt").read_text(encoding="utf-8").splitlines()
+    messages = [l for l in lines if l.strip() and not l.startswith("#")]
+    assert len(messages) >= 20
+
+
 # --- υπολογισμοί ---
 
 def test_1rm_scope_test_3():

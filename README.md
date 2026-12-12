@@ -18,7 +18,7 @@ Project για το μάθημα *AI for Developers* (ΚΕΔΙΒΙΜ ΟΠΑ). Ό
 | 2 | Έλεγχος ευαισθησίας πρώτα στο τοπικό μοντέλο, μόνο τα μη ευαίσθητα στο Claude | ✅ |
 | 3 | Agent με εργαλεία (1RM, όγκος, βιβλιοθήκη ασκήσεων, ιστορικό SQLite, αύξηση φορτίου από κώδικα) | ✅ |
 | 4 | Eval set ≥10 δοκιμών με σκορ | ✅ |
-| 5 | Απλή σελίδα chat | ⏳ |
+| 5 | Απλή σελίδα chat (http://localhost:8000/) | ✅ |
 
 Κάθε μήνυμα περνά **πρώτα** από τον έλεγχο απορρήτου (`privacy.py`), που τρέχει μόνο τοπικά: λέξεις-κλειδιά στον κώδικα και μετά το gemma3:4b. Αν το μήνυμα είναι ευαίσθητο, απαντά το gemma3:4b και το μήνυμα δεν φεύγει ποτέ προς το cloud. Αλλιώς απαντά το Claude. Αν ο τοπικός έλεγχος αποτύχει, το μήνυμα μένει τοπικά.
 
@@ -40,7 +40,7 @@ copy .env.example .env        (Linux/macOS: cp .env.example .env)
 docker compose up --build
 ```
 
-Την πρώτη φορά κατεβαίνει το gemma3:4b (~3 GB). Μετά ανοίξτε http://localhost:8000/docs → **POST /chat** → *Try it out*.
+Την πρώτη φορά κατεβαίνει το gemma3:4b (~3 GB). Μετά ανοίξτε τη σελίδα chat στο http://localhost:8000/. Το Swagger είναι στο http://localhost:8000/docs → **POST /chat** → *Try it out*.
 
 ## Τρόπος Β: Τοπικά με Python
 
@@ -63,7 +63,7 @@ docker compose up --build
    python run_eval.py                (οι 10 δοκιμές του scope με σκορ, λίγα σεντ)
    python seed_history.py            (συνθετικό ιστορικό: squat 3x8 με 80)
    python ask.py "Τι να κάνω στην επόμενη προπόνηση ποδιών;"               (→ 82,5 κιλά)
-   uvicorn app:app --reload          και μετά http://127.0.0.1:8000/docs
+   uvicorn app:app --reload          και μετά http://127.0.0.1:8000/ (chat) ή /docs (Swagger)
    pytest -v                         (δοκιμές χωρίς μοντέλο, κόστος 0)
    ```
 
@@ -76,11 +76,11 @@ docker compose up --build
 - Την πρώτη κλήση μετά από ηρεμία το μοντέλο φορτώνεται ξανά στη μνήμη και αργεί περισσότερο.
 - Το `run_eval.py` μετρά τον συνολικό χρόνο κάθε μηνύματος και ειδοποιεί αν ξεπεραστούν οι στόχοι του scope (cloud < 5s, local < 15s).
 
-Μετρήσεις (συμπληρώνονται μετά από `python run_eval.py`):
+Μετρήσεις από το `python run_eval.py --repeat 3` (30 μηνύματα, όλα σωστά: 159/159 έλεγχοι, 0,77 σεντ ανά μήνυμα), συνολικός χρόνος με τον τοπικό έλεγχο. Ο στόχος του scope (< 5 s) πιάνεται οριακά: η πλειονότητα των μηνυμάτων βγαίνει 5 έως 7 s.
 
 | Περιβάλλον | cloud (ανά μήνυμα) | local (ανά μήνυμα) |
 |---|---|---|
-| Ollama εφαρμογής (Windows) | ... s | ... s |
+| Ollama εφαρμογής (Windows) | 5 έως 7 s τυπικά (8,4 s το χειρότερο· η πρώτη κλήση, με φόρτωση μοντέλου, 22 s) | 11,5 s |
 | Docker (CPU) | ... s | ... s |
 
 ## Ρυθμίσεις: settings.env και .env
@@ -106,9 +106,13 @@ docker compose up --build
 | fitbuddy.py | `chat`: έλεγχος απορρήτου → local ή cloud (agent με εργαλεία) → ChatResponse |
 | eval_cases.json | Οι 10 δοκιμές του scope με μετρήσιμα αναμενόμενα |
 | run_eval.py | Τρέχει τις δοκιμές και δίνει σκορ, χρόνο και κόστος (`--only`, `--repeat`, `--model`) |
+| samples.py | Στέλνει τα ~20 μηνύματα του `samples/messages.txt` και δείχνει πίνακα (local/cloud, intent, εργαλεία) |
+| samples/messages.txt | 20 φανταστικά μηνύματα αθλητών |
+| data/profiles.json | 3 φανταστικά προφίλ αθλητών με ιστορικό (`python seed_history.py maria`) |
 | data/exercises.json | Βιβλιοθήκη 30 ασκήσεων (συνθετική) |
 | data/programs.json | 3 σταθερά προγράμματα αρχαρίων |
-| app.py | Το API: `POST /chat`, `GET /health` |
+| app.py | Το API: `POST /chat`, `GET /health`, και η σελίδα chat στο `/` |
+| static/index.html | Η σελίδα chat (ένα αρχείο HTML, χωρίς εξωτερικές βιβλιοθήκες) |
 | ask.py | Ένα μήνυμα από το terminal |
 | check.py | Έλεγχος περιβάλλοντος |
 | test_schemas.py | Δοκιμές σχημάτων χωρίς μοντέλο |

@@ -1,13 +1,23 @@
-"""Το FitBuddy ως API: POST /chat επιστρέφει ChatResponse.
+"""Το FitBuddy ως API και σελίδα chat.
 
 Χρήση:  uvicorn app:app --reload
-        και στον browser: http://127.0.0.1:8000/docs
+        σελίδα chat: http://127.0.0.1:8000/      Swagger: http://127.0.0.1:8000/docs
 """
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fitbuddy import chat
 from schemas import ChatIn, ChatResponse
 
 app = FastAPI(title="FitBuddy: βοηθός προπόνησης")
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")

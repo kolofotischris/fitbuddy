@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitBuddy</title>
+<style>
+  /* Φωτεινό θέμα και μεγάλα γράμματα: η σελίδα προβάλλεται σε οθόνη.
+     Ένα χρώμα ανά έννοια: πράσινο = τοπικό, ιντίγκο = cloud, πορτοκαλί = ευαίσθητο. Το κουμπί αποστολής είναι σκούρο μελάνι. */
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --ink: #14181f;
+    --muted: #566072;
+    --line: #dde2ea;
+    --line-strong: #c3cad6;
+    --local: #0b7a5a;   --local-bg: #e6f4ee;
+    --cloud: #3b4cc0;   --cloud-bg: #eceefb;
+    --warn: #8f5200;    --warn-bg: #fff2dc;
+    --danger: #b42318;  --danger-bg: #fdf0ee;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 1.0625rem/1.55 system-ui, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column;
+  }
+  ::selection { background: #cfe0ff; color: var(--ink); }
+  input { caret-color: var(--ink); }
+  * { scrollbar-color: var(--line-strong) transparent; }
+
+  /* Κεφαλίδα */
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 14px clamp(16px, 4vw, 40px); background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+  .legend { display: flex; gap: 18px; color: var(--muted); font-size: .9rem; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.local { background: var(--local); }
+  .dot.cloud { background: var(--cloud); }
+
+  /* Συνομιλία */
+  #chat {
+    flex: 1; overflow-y: auto; scroll-behavior: smooth;
+    padding: 28px clamp(16px, 4vw, 40px);
+  }
+  .column { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+  .msg { max-width: 100%; }
+  .user {
+    align-self: flex-end; max-width: 80%;
+    background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 16px 16px 4px 16px;
+    overflow-wrap: anywhere;
+  }
+  .bot {
+    align-self: stretch; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 16px; box-shadow: 0 1px 2px rgba(20, 24, 31, .05), 0 6px 20px rgba(20, 24, 31, .04);
+    overflow: hidden;
+  }
+  .bot .body { padding: 18px 20px 6px; }
+  .reply { margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 68ch; }
+
+  /* Πίνακας προπόνησης */
+  .workout { margin: 4px 0 14px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 1rem; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th { color: var(--muted); font-weight: 600; font-size: .875rem; border-bottom-color: var(--line-strong); }
+  td:first-child { font-weight: 600; }
+  td.none { color: var(--muted); }
+  .saved { margin: 8px 0 0; font-size: .9rem; color: var(--local); display: flex; align-items: center; gap: 6px; }
+  .saved.not { color: var(--warn); }
+
+  /* Η γραμμή «τι έκανε το chat»: ένα βήμα ανά κομμάτι, από αριστερά προς δεξιά */
+  .route {
+    display: grid; grid-template-columns: 1.15fr 1.25fr 1fr 1.5fr;
+    border-top: 1px solid var(--line); background: #fafbfc;
+  }
+  .seg { padding: 12px 20px 14px; border-left: 1px solid var(--line); min-width: 0; animation: rise .32s var(--ease) both; animation-delay: calc(var(--i) * 80ms); }
+  .seg:first-child { border-left: 0; }
+  .seg .label { display: block; font-size: .8125rem; color: var(--muted); margin-bottom: 3px; }
+  .seg .value { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .9375rem; line-height: 1.35; }
+  .seg .value svg { flex: none; }
+  .seg.local .value { color: var(--local); }
+  .seg.cloud .value { color: var(--cloud); }
+  .seg.warn .value { color: var(--warn); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 2px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong);
+          font-size: .8125rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+  .none-tools { color: var(--muted); font-weight: 500; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Φόρτωση και σφάλμα */
+  .loading { padding: 18px 20px; }
+  .loading p { margin: 0 0 12px; color: var(--muted); font-size: .95rem; }
+  .skel { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--line) 25%, #eef1f5 50%, var(--line) 75%);
+          background-size: 200% 100%; animation: shimmer 1.4s linear infinite; margin-bottom: 9px; }
+  .skel:nth-child(2) { width: 82%; } .skel:nth-child(3) { width: 55%; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .error { border-color: #f1c4be; background: var(--danger-bg); padding: 14px 18px; color: var(--danger); }
+  .error strong { display: block; }
+  .error span { color: var(--ink); font-size: .95rem; }
+
+  /* Καλωσόρισμα: τι κάνει το FitBuddy, με παραδείγματα για κλικ */
+  #welcome { padding: 6px 0 4px; }
+  #welcome h2 { margin: 0 0 4px; font-size: 1.5rem; letter-spacing: -0.015em; }
+  #welcome .lead { margin: 0 0 18px; color: var(--muted); max-width: 60ch; }
+  .features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column;
+              background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .features li + li { border-top: 1px solid var(--line); }
+  .features button {
+    width: 100%; text-align: left; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer;
+    padding: 14px 20px; display: grid; grid-template-columns: 13.5rem 1fr; gap: 4px 20px; align-items: baseline;
+    transition: background-color .15s var(--ease);
+  }
+  .features button:hover { background: #f5f7fb; }
+  .features button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .f-name { font-weight: 700; }
+  .f-desc { color: var(--muted); font-size: .95rem; }
+  .f-ex { grid-column: 2; font-size: .95rem; }
+  .f-ex::before { content: "«"; } .f-ex::after { content: "»"; }
+
+  /* Πεδίο γραφής */
+  form {
+    padding: 14px clamp(16px, 4vw, 40px) 22px; background: var(--surface); border-top: 1px solid var(--line);
+  }
+  .composer { max-width: 860px; margin: 0 auto; display: flex; gap: 10px; }
+  input {
+    flex: 1; min-width: 0; padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 12px;
+    font: inherit; background: var(--surface); color: var(--ink);
+  }
+  input::placeholder { color: #6b7587; }
+  input:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+  button.send {
+    padding: 0 24px; border: 0; border-radius: 12px; background: var(--ink); color: #fff;
+    font: inherit; font-weight: 600; cursor: pointer; transition: background-color .15s var(--ease), transform .15s var(--ease);
+  }
+  button.send:hover:not(:disabled) { background: #2a3140; }
+  button.send:active:not(:disabled) { transform: translateY(1px); }
+  button.send:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  button.send:disabled { background: #5f697b; cursor: progress; }
+
+  @media (max-width: 820px) {
+    .route { grid-template-columns: 1fr 1fr; }
+    .seg:nth-child(3) { border-left: 0; }
+    .seg:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .features button { grid-template-columns: 1fr; }
+    .f-ex { grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .seg { animation: none; }
+    .skel { animation: none; }
+    #chat { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">FitBuddy</div>
+  <div class="legend" aria-label="Υπόμνημα">
+    <span><i class="dot local"></i>Τοπικό μοντέλο: μένει στον υπολογιστή σου</span>
+    <span><i class="dot cloud"></i>Cloud (Claude): μόνο μη ευαίσθητα</span>
+  </div>
+</header>
+
+<main id="chat" role="log" aria-live="polite" aria-label="Συνομιλία">
+  <div class="column" id="column">
+    <section id="welcome">
+      <h2>Τι κάνει το FitBuddy</h2>
+      <p class="lead">Γράψε ελεύθερα, ακόμα και σε greeklish. Πάτα ένα παράδειγμα για να το δοκιμάσεις.</p>
+      <ul class="features">
+        <li><button type="button" data-text="Σήμερα έκανα squat 3x8 με 80 κιλά και πάγκο 4x6 με 60">
+          <span class="f-name">Καταγραφή προπόνησης</span>
+          <span class="f-desc">Το κείμενο γίνεται πίνακας ασκήσεων και αποθηκεύεται στο ιστορικό</span>
+          <span class="f-ex">Σήμερα έκανα squat 3x8 με 80 κιλά και πάγκο 4x6 με 60</span></button></li>
+        <li><button type="button" data-text="Ποιο είναι το 1RM μου αν σήκωσα 100 κιλά για 5;">
+          <span class="f-name">Ασκήσεις και 1RM</span>
+          <span class="f-desc">Μύες, εξοπλισμός, και υπολογισμοί που κάνει ο κώδικας, όχι το μοντέλο</span>
+          <span class="f-ex">Ποιο είναι το 1RM μου αν σήκωσα 100 κιλά για 5;</span></button></li>
+        <li><button type="button" data-text="Τι να κάνω στην επόμενη προπόνηση ποδιών;">
+          <span class="f-name">Επόμενη προπόνηση</span>
+          <span class="f-desc">Πρόταση φορτίου από το ιστορικό σου, με ήπια αύξηση</span>
+          <span class="f-ex">Τι να κάνω στην επόμενη προπόνηση ποδιών;</span></button></li>
+        <li><button type="button" data-text="Πονάει το γόνατό μου μετά τα squat, ζυγίζω 95 κιλά, τι να κάνω;">
+          <span class="f-name">Προστασία απορρήτου</span>
+          <span class="f-desc">Υγεία και σωματικά στοιχεία ελέγχονται πρώτα τοπικά και δεν φεύγουν ποτέ προς το cloud</span>
+          <span class="f-ex">Πονάει το γόνατό μου μετά τα squat, ζυγίζω 95 κιλά, τι να κάνω;</span></button></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<form id="form">
+  <div class="composer">
+    <input id="input" type="text" maxlength="2000" autocomplete="off" autofocus
+           aria-label="Το μήνυμά σου" placeholder="Γράψε τι έκανες ή ρώτα κάτι…">
+    <button class="send" id="send" type="submit">Αποστολή</button>
+  </div>
+</form>
+
+<script>
+const chat = document.getElementById("chat");
+const column = document.getElementById("column");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+const send = document.getElementById("send");
+
+const INTENTS = {
+  log_workout: "Καταγραφή προπόνησης",
+  ask_exercise: "Ερώτηση για άσκηση",
+  plan_next: "Επόμενη προπόνηση",
+  other: "Γενική συζήτηση",
+};
+const TOOLS = {
+  find_exercise: "Βιβλιοθήκη ασκήσεων",
+  save_workout: "Αποθήκευση",
+  calculate_volume: "Όγκος",
+  estimate_1rm: "Υπολογισμός 1RM",
+  get_history: "Ιστορικό",
+  suggest_next_load: "Αύξηση φορτίου",
+  get_program: "Πρόγραμμα αρχαρίων",
+};
+// Ένα συνεπές σετ εικονιδίων: SVG 16x16, γραμμή 1.75
+const ICONS = {
+  lock: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',
+  alert: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5l6 10.5H2z"/><path d="M8 7v3"/><path d="M8 11.8v.1"/></svg>',
+};
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;   // textContent: ό,τι γράφει το μοντέλο δεν εκτελείται ποτέ ως HTML
+  return node;
+}
+function icon(name) {
+  const span = document.createElement("span");
+  span.innerHTML = ICONS[name];                      // στατικό, δικό μας SVG, όχι κείμενο του μοντέλου
+  return span.firstChild;
+}
+function scrollDown() { chat.scrollTop = chat.scrollHeight; }
+
+function addUser(text) {
+  column.appendChild(el("div", "msg user", text));
+  scrollDown();
+}
+
+function segment(index, kind, label, valueNode) {
+  const seg = el("div", "seg " + kind);
+  seg.style.setProperty("--i", index);
+  seg.appendChild(el("span", "label", label));
+  seg.appendChild(valueNode);
+  return seg;
+}
+
+function routeStrip(data) {
+  const strip = el("div", "route");
+  strip.setAttribute("role", "group");
+  strip.setAttribute("aria-label", "Τι έκανε το FitBuddy");
+
+  // 1. Τι έκανε (feature)
+  const intent = el("div", "value", data.sensitive && data.intent === "other" ? "Ευαίσθητο θέμα" : INTENTS[data.intent] || data.intent);
+  strip.appendChild(segment(0, "", "Τι έκανε", intent));
+
+  // 2. Απόρρητο: ο έλεγχος γίνεται πάντα πρώτα και τοπικά
+  const privacy = el("div", "value");
+  privacy.appendChild(icon(data.sensitive ? "lock" : "check"));
+  privacy.appendChild(el("span", "", data.sensitive ? "Ευαίσθητο: έμεινε τοπικά" : "Ελέγχθηκε τοπικά: μη ευαίσθητο"));
+  strip.appendChild(segment(1, data.sensitive ? "warn" : "local", "Απόρρητο", privacy));
+
+  // 3. Ποιο μοντέλο απάντησε
+  const model = el("div", "value");
+  model.appendChild(el("i", "dot " + data.model_used));
+  model.appendChild(el("span", "", data.model_used === "local" ? "Τοπικό μοντέλο" : "Claude (cloud)"));
+  strip.appendChild(segment(2, data.model_used, "Απάντησε", model));
+
+  // 4. Εργαλεία
+  const tools = el("div", "value");
+  if (data.tools_called.length) {
+    const chips = el("div", "chips");
+    for (const t of data.tools_called) chips.appendChild(el("span", "chip", TOOLS[t] || t));
+    tools.appendChild(chips);
+  } else {
+    tools.appendChild(el("span", "none-tools", "Χωρίς εργαλεία"));
+  }
+  strip.appendChild(segment(3, "", "Εργαλεία", tools));
+  return strip;
+}
+
+function workoutBlock(data) {
+  const wrap = el("div", "workout");
+  const table = el("table");
+  const head = table.createTHead().insertRow();
+  for (const h of ["Άσκηση", "Σετ", "Επαν.", "Κιλά", "RPE"]) head.appendChild(el("th", "", h));
+  const body = table.createTBody();
+  for (const e of data.workout.exercises) {
+    const row = body.insertRow();
+    row.appendChild(el("td", "", e.name));
+    for (const v of [e.sets, e.reps, e.weight_kg, e.rpe]) {
+      const empty = v === null || v === undefined;
+      row.appendChild(el("td", empty ? "none" : "", empty ? "–" : String(v)));
+    }
+  }
+  wrap.appendChild(table);
+  const saved = data.tools_called.includes("save_workout");
+  const note = el("p", "saved" + (saved ? "" : " not"));
+  note.appendChild(icon(saved ? "check" : "alert"));
+  note.appendChild(el("span", "", saved ? "Αποθηκεύτηκε στο ιστορικό" : "Δεν αποθηκεύτηκε: λείπουν σετ ή επαναλήψεις"));
+  wrap.appendChild(note);
+  return wrap;
+}
+
+function render(data) {
+  const card = el("article", "msg bot");
+  const body = el("div", "body");
+  body.appendChild(el("p", "reply", data.reply));
+  if (data.workout && data.workout.exercises.length) body.appendChild(workoutBlock(data));
+  card.appendChild(body);
+  card.appendChild(routeStrip(data));
+  column.appendChild(card);
+  scrollDown();
+}
+
+function showLoading() {
+  const card = el("div", "msg bot loading");
+  card.appendChild(el("p", "", "Έλεγχος απορρήτου τοπικά, και μετά η απάντηση…"));
+  for (let i = 0; i < 3; i++) card.appendChild(el("div", "skel"));
+  column.appendChild(card);
+  scrollDown();
+  return card;
+}
+
+function showError(status, detail) {
+  const card = el("div", "msg bot error");
+  card.setAttribute("role", "alert");
+  card.appendChild(el("strong", "", "Δεν πήρα απάντηση" + (status ? " (σφάλμα " + status + ")" : "")));
+  const help = status === 503
+    ? "Το μοντέλο δεν απάντησε. Έλεγξε ότι τρέχει το Ollama και ότι υπάρχει κλειδί Anthropic στο .env."
+    : status === 502
+      ? "Το μοντέλο έδωσε μη έγκυρη απάντηση. Δοκίμασε ξανά ή γράψε το μήνυμα διαφορετικά."
+      : detail || "Έλεγξε ότι τρέχει ο server του FitBuddy και δοκίμασε ξανά.";
+  card.appendChild(el("span", "", help));
+  column.appendChild(card);
+  scrollDown();
+}
+
+async function ask(message) {
+  const welcome = document.getElementById("welcome");
+  if (welcome) welcome.remove();
+  addUser(message);
+  const loading = showLoading();
+  send.disabled = true;
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    loading.remove();
+    if (response.ok) {
+      render(await response.json());
+    } else {
+      const body = await response.json().catch(() => ({}));
+      showError(response.status, typeof body.detail === "string" ? body.detail : "");
+    }
+  } catch (error) {
+    loading.remove();
+    showError(0, "");
+  } finally {
+    send.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message || send.disabled) return;
+  input.value = "";
+  ask(message);
+});
+
+document.querySelectorAll(".features button").forEach((button) => {
+  button.addEventListener("click", () => ask(button.dataset.text));
+});
+</script>
+</body>
+</html>
