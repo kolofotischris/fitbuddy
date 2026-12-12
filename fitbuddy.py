@@ -10,6 +10,7 @@
 """
 import datetime
 import json
+import time
 
 import history
 import tools
@@ -57,10 +58,13 @@ REPLY_NOTE = (
 
 def chat(message):
     """Επιστρέφει (ChatResponse, δευτερόλεπτα, κόστος σε $)."""
-    sensitive, reason = check_sensitive(message)
+    start = time.perf_counter()
+    sensitive, reason = check_sensitive(message)      # ο τοπικός έλεγχος μετράει στον συνολικό χρόνο
     if sensitive:
-        return _chat_sensitive(message)
-    return _chat_with_tools(message)
+        response, _, cost = _chat_sensitive(message)
+    else:
+        response, _, cost = _chat_with_tools(message)
+    return response, time.perf_counter() - start, cost
 
 
 def _chat_sensitive(message):

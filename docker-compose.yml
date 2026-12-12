@@ -3,8 +3,8 @@
 services:
   ollama:
     image: ollama/ollama
-    ports:
-      - "11434:11434"
+    # Χωρίς ports: το api το βρίσκει μέσα στο δίκτυο του compose. Έτσι δεν συγκρούεται με την
+    # εφαρμογή Ollama των Windows, που ήδη κρατά το 11434.
     volumes:
       - ollama_models:/root/.ollama   # τα μοντέλα μένουν ανάμεσα στις εκκινήσεις
     healthcheck:

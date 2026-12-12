@@ -1,0 +1,11 @@
+show_history.py · FitBuddy
+========================================
+
+ΤΙ ΚΑΝΕΙ
+Τυπώνει τι έχει αποθηκευτεί στη βάση SQLite (πίνακας sets: id, day, exercise, sets, reps, weight_kg, rpe).
+Για να ελέγχεις ότι οι καταγραφές μπήκαν και ότι τα ονόματα είναι κανονικοποιημένα (π.χ. Pull-up).
+
+ΠΩΣ ΤΟ ΤΡΕΧΕΤΕ
+  python show_history.py
+Στο Docker:  docker compose exec api python show_history.py
+(Το Docker έχει δική του βάση σε volume, ξεχωριστή από το data/fitbuddy.db του υπολογιστή σας.)

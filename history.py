@@ -55,6 +55,18 @@ def get_history(exercise, limit=5):
     return [dict(r) for r in rows]
 
 
+def all_entries(limit=50):
+    """Όλες οι καταγραφές, από τη νεότερη (για έλεγχο της βάσης)."""
+    conn = _connect()
+    try:
+        rows = conn.execute(
+            "SELECT id, day, exercise, sets, reps, weight_kg, rpe FROM sets ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+    finally:
+        conn.close()
+    return [dict(r) for r in rows]
+
+
 def last_entry(exercise):
     rows = get_history(exercise, limit=1)
     return rows[0] if rows else None
