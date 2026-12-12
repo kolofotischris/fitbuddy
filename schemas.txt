@@ -2,10 +2,12 @@ schemas.py · FitBuddy
 ========================================
 
 ΤΙ ΚΑΝΕΙ
-Τα σχήματα Pydantic της ενότητας 6 του scope:
+Τα σχήματα Pydantic:
 - ExerciseEntry: name, sets, reps, weight_kg, rpe (1-10)
 - WorkoutLog: date, exercises, notes
-- LLMAnswer: ό,τι γράφει το μοντέλο (intent, reply, workout)
+- LLMAnswer: η απάντηση του μοντέλου στην ευαίσθητη διαδρομή (intent, reply, workout)
+- Extraction + OneRMQuery: βήμα 1 του agent, ό,τι διαβάζει το μοντέλο από το μήνυμα
+- Reply: βήμα 2 του agent, η απάντηση προς τον αθλητή
 - ChatResponse: ό,τι επιστρέφει το API (+ sensitive, model_used, tools_called από τον κώδικα)
 - ChatIn: το σώμα του POST /chat
 

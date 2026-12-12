@@ -1,0 +1,86 @@
+[
+  {
+    "id": "full_body_3",
+    "name": "Full body, 3 φορές την εβδομάδα",
+    "level": "αρχάριος",
+    "days_per_week": 3,
+    "notes": "Μία μέρα ξεκούρασης ανάμεσα. 2 λεπτά ανάπαυση ανάμεσα στα σετ των μεγάλων ασκήσεων.",
+    "days": [
+      {"name": "Μέρα A", "exercises": [
+        {"exercise": "Squat", "sets": 3, "reps": "8"},
+        {"exercise": "Bench Press", "sets": 3, "reps": "8"},
+        {"exercise": "Barbell Row", "sets": 3, "reps": "8"},
+        {"exercise": "Plank", "sets": 3, "reps": "30 δευτ."}
+      ]},
+      {"name": "Μέρα B", "exercises": [
+        {"exercise": "Romanian Deadlift", "sets": 3, "reps": "8"},
+        {"exercise": "Overhead Press", "sets": 3, "reps": "8"},
+        {"exercise": "Lat Pulldown", "sets": 3, "reps": "10"},
+        {"exercise": "Crunch", "sets": 3, "reps": "12"}
+      ]},
+      {"name": "Μέρα Γ", "exercises": [
+        {"exercise": "Leg Press", "sets": 3, "reps": "10"},
+        {"exercise": "Incline Dumbbell Press", "sets": 3, "reps": "10"},
+        {"exercise": "Dumbbell Row", "sets": 3, "reps": "10"},
+        {"exercise": "Biceps Curl", "sets": 2, "reps": "12"}
+      ]}
+    ]
+  },
+  {
+    "id": "upper_lower_4",
+    "name": "Πάνω / Κάτω, 4 φορές την εβδομάδα",
+    "level": "αρχάριος",
+    "days_per_week": 4,
+    "notes": "Δύο μέρες πάνω μέρος, δύο κάτω. Για όσους θέλουν περισσότερο όγκο.",
+    "days": [
+      {"name": "Πάνω A", "exercises": [
+        {"exercise": "Bench Press", "sets": 3, "reps": "8"},
+        {"exercise": "Barbell Row", "sets": 3, "reps": "8"},
+        {"exercise": "Overhead Press", "sets": 2, "reps": "10"},
+        {"exercise": "Triceps Pushdown", "sets": 2, "reps": "12"}
+      ]},
+      {"name": "Κάτω A", "exercises": [
+        {"exercise": "Squat", "sets": 3, "reps": "8"},
+        {"exercise": "Romanian Deadlift", "sets": 3, "reps": "8"},
+        {"exercise": "Calf Raise", "sets": 3, "reps": "12"},
+        {"exercise": "Plank", "sets": 3, "reps": "30 δευτ."}
+      ]},
+      {"name": "Πάνω B", "exercises": [
+        {"exercise": "Incline Dumbbell Press", "sets": 3, "reps": "10"},
+        {"exercise": "Lat Pulldown", "sets": 3, "reps": "10"},
+        {"exercise": "Lateral Raise", "sets": 2, "reps": "12"},
+        {"exercise": "Biceps Curl", "sets": 2, "reps": "12"}
+      ]},
+      {"name": "Κάτω B", "exercises": [
+        {"exercise": "Leg Press", "sets": 3, "reps": "10"},
+        {"exercise": "Lunge", "sets": 3, "reps": "10"},
+        {"exercise": "Hip Thrust", "sets": 3, "reps": "10"},
+        {"exercise": "Crunch", "sets": 3, "reps": "12"}
+      ]}
+    ]
+  },
+  {
+    "id": "home_bodyweight_3",
+    "name": "Στο σπίτι χωρίς εξοπλισμό, 3 φορές την εβδομάδα",
+    "level": "αρχάριος",
+    "days_per_week": 3,
+    "notes": "Μόνο σωματικό βάρος. Όταν γίνει εύκολο, προσθέστε επαναλήψεις.",
+    "days": [
+      {"name": "Μέρα A", "exercises": [
+        {"exercise": "Push-up", "sets": 3, "reps": "8"},
+        {"exercise": "Lunge", "sets": 3, "reps": "10"},
+        {"exercise": "Plank", "sets": 3, "reps": "30 δευτ."}
+      ]},
+      {"name": "Μέρα B", "exercises": [
+        {"exercise": "Bulgarian Split Squat", "sets": 3, "reps": "8"},
+        {"exercise": "Dip", "sets": 3, "reps": "6"},
+        {"exercise": "Crunch", "sets": 3, "reps": "15"}
+      ]},
+      {"name": "Μέρα Γ", "exercises": [
+        {"exercise": "Push-up", "sets": 3, "reps": "10"},
+        {"exercise": "Lunge", "sets": 3, "reps": "12"},
+        {"exercise": "Plank", "sets": 3, "reps": "40 δευτ."}
+      ]}
+    ]
+  }
+]

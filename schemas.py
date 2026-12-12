@@ -34,6 +34,27 @@ class LLMAnswer(BaseModel):
     workout: WorkoutLog | None = Field(default=None, description="Η προπόνηση ΜΟΝΟ αν το μήνυμα καταγράφει προπόνηση, αλλιώς null")
 
 
+class OneRMQuery(BaseModel):
+    weight_kg: float = Field(description="Το βάρος που σήκωσε, σε κιλά")
+    reps: int = Field(description="Πόσες επαναλήψεις έκανε με αυτό το βάρος")
+
+
+class Extraction(BaseModel):
+    """Βήμα 1 του agent: το μοντέλο ΜΟΝΟ διαβάζει το μήνυμα. Τα εργαλεία τα επιλέγει και τα τρέχει ο κώδικας."""
+    intent: Intent = Field(description="log_workout: καταγράφει προπόνηση · ask_exercise: ερώτηση για άσκηση ή 1RM · "
+                                       "plan_next: θέλει πρόταση για την επόμενη προπόνηση · other: οτιδήποτε άλλο")
+    workout: WorkoutLog | None = Field(default=None, description="Η προπόνηση ΜΟΝΟ αν το μήνυμα λέει τι έκανε, αλλιώς null")
+    target: str | None = Field(default=None, description="Η άσκηση ή η μυϊκή ομάδα για την οποία ρωτά "
+                                                         "(π.χ. «deadlift», «πόδια»), αλλιώς null")
+    one_rm: OneRMQuery | None = Field(default=None, description="Αν ρωτά για 1RM: βάρος και επαναλήψεις, αλλιώς null")
+    wants_program: bool = Field(default=False, description="true αν ζητά πρόγραμμα προπόνησης για αρχάριους")
+
+
+class Reply(BaseModel):
+    """Βήμα 2 του agent: η απάντηση προς τον αθλητή, με βάση τα αποτελέσματα των εργαλείων."""
+    reply: str = Field(description="Η απάντηση προς τον αθλητή, στα ελληνικά, σύντομη")
+
+
 class ChatResponse(BaseModel):
     """Η απάντηση του POST /chat."""
     intent: Intent

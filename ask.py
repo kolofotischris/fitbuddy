@@ -4,10 +4,20 @@
 """
 import sys
 from fitbuddy import chat
+from privacy import check_sensitive
+
+args = sys.argv[1:]
+why = "--why" in args          # δείχνει ΓΙΑΤΙ το μήνυμα πήγε local ή cloud (ένας επιπλέον τοπικός έλεγχος, δωρεάν)
+if why:
+    args.remove("--why")
 
 message = "Σήμερα έκανα squat 3x8 με 80 κιλά και πάγκο 4x6 με 60"
-if len(sys.argv) > 1:
-    message = " ".join(sys.argv[1:])
+if len(args) > 0:
+    message = " ".join(args)
+
+if why:
+    sensitive, reason = check_sensitive(message)
+    print(f"[απόρρητο] sensitive={sensitive} · {reason}\n")
 
 response, seconds, cost = chat(message)
 print(response.model_dump_json(indent=2))

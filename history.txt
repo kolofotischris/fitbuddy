@@ -1,0 +1,11 @@
+history.py · FitBuddy
+========================================
+
+ΤΙ ΚΑΝΕΙ
+Το ιστορικό προπονήσεων σε SQLite: save_entries (αποθήκευση), get_history, last_entry (η τελευταία
+καταγραφή μιας άσκησης). Το αρχείο data/fitbuddy.db μένει τοπικά και είναι στο .gitignore.
+Η θέση του αλλάζει με τη μεταβλητή FITBUDDY_DB (στο Docker: volume).
+Ένας χρήστης, χωρίς login.
+
+ΠΩΣ ΤΟ ΤΡΕΧΕΤΕ
+Δεν τρέχει μόνο του. Το χρησιμοποιεί το fitbuddy.py. Δοκιμές: pytest -v test_tools.py

@@ -34,9 +34,13 @@ services:
         required: false   # χωρίς .env δουλεύει μόνο το τοπικό μοντέλο
     environment:
       - OLLAMA_API_BASE=http://ollama:11434
+      - FITBUDDY_DB=/app/db/fitbuddy.db   # το ιστορικό (SQLite) μένει στο volume
+    volumes:
+      - fitbuddy_db:/app/db
     depends_on:
       ollama-pull:
         condition: service_completed_successfully
 
 volumes:
   ollama_models:
+  fitbuddy_db:
