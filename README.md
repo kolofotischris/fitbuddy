@@ -42,6 +42,16 @@ docker compose up --build
 
 Την πρώτη φορά κατεβαίνει το gemma3:4b (~3 GB). Μετά ανοίξτε τη σελίδα chat στο http://localhost:8000/. Το Swagger είναι στο http://localhost:8000/docs → **POST /chat** → *Try it out*.
 
+Οι εντολές του Τρόπου Β τρέχουν και μέσα στο container, με πρόθεμα `docker compose exec api`, σε δεύτερο terminal:
+
+```
+docker compose exec api python run_eval.py
+docker compose exec api python seed_history.py maria
+docker compose exec api python show_history.py
+```
+
+Μετά από αλλαγή σε αρχείο κώδικα ξανατρέξτε `docker compose up --build`. Τερματισμός: `docker compose down` (κρατά το ιστορικό και το μοντέλο· με `-v` σβήνονται και τα δύο).
+
 ## Τρόπος Β: Τοπικά με Python
 
 1. Εργαλεία: Python 3.11+ και [Ollama](https://ollama.com). Στα Windows: `winget install -e --id Python.Python.3.13` και `winget install -e --id Ollama.Ollama`.
@@ -61,8 +71,10 @@ docker compose up --build
    python ask.py "Πονάει το γόνατό μου μετά τα squat, ζυγίζω 95 κιλά"      (→ local)
    python ask.py "Ποιο είναι το 1RM μου αν σήκωσα 100 κιλά για 5;"         (→ εργαλείο 1RM)
    python run_eval.py                (οι 10 δοκιμές του scope με σκορ, λίγα σεντ)
+   python samples.py                 (τα 20 φανταστικά μηνύματα σε πίνακα: local/cloud, intent, εργαλεία)
    python seed_history.py            (συνθετικό ιστορικό: squat 3x8 με 80)
    python ask.py "Τι να κάνω στην επόμενη προπόνηση ποδιών;"               (→ 82,5 κιλά)
+   python show_history.py            (τι έχει αποθηκευτεί στη βάση)
    uvicorn app:app --reload          και μετά http://127.0.0.1:8000/ (chat) ή /docs (Swagger)
    pytest -v                         (δοκιμές χωρίς μοντέλο, κόστος 0)
    ```
@@ -80,8 +92,8 @@ docker compose up --build
 
 | Περιβάλλον | cloud (ανά μήνυμα) | local (ανά μήνυμα) |
 |---|---|---|
-| Ollama εφαρμογής (Windows) | 5 έως 7 s τυπικά (8,4 s το χειρότερο· η πρώτη κλήση, με φόρτωση μοντέλου, 22 s) | 11,5 s |
-| Docker (CPU) | ... s | ... s |
+| Ollama εφαρμογής (Windows) | 5 έως 7 s τυπικά (8,4 s το χειρότερο· η πρώτη κλήση, με φόρτωση μοντέλου, 22 s) | κάτω από το όριο των 15 s |
+| Docker (CPU) | δεν έχει μετρηθεί· αισθητά πιο αργό, γιατί το Ollama τρέχει μόνο σε CPU | δεν έχει μετρηθεί |
 
 ## Ρυθμίσεις: settings.env και .env
 
@@ -103,6 +115,7 @@ docker compose up --build
 | tools.py | Τα εργαλεία: αναζήτηση ασκήσεων, 1RM, όγκος, κανόνας αύξησης φορτίου, προγράμματα |
 | history.py | Το ιστορικό προπονήσεων σε SQLite |
 | seed_history.py | Συνθετικό ιστορικό για δοκιμή |
+| show_history.py | Τυπώνει τον πίνακα `sets` της βάσης |
 | fitbuddy.py | `chat`: έλεγχος απορρήτου → local ή cloud (agent με εργαλεία) → ChatResponse |
 | eval_cases.json | Οι 10 δοκιμές του scope με μετρήσιμα αναμενόμενα |
 | run_eval.py | Τρέχει τις δοκιμές και δίνει σκορ, χρόνο και κόστος (`--only`, `--repeat`, `--model`) |
