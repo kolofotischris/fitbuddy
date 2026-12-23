@@ -86,5 +86,36 @@
       "intent": "log_workout",
       "workout": [{"name": "Pull-up", "sets": 3, "reps": 12, "weight_kg": null}]
     }
+  },
+  {
+    "id": 11, "difficult": false,
+    "input": "Τι σημαίνει RPE 8;",
+    "expect": {
+      "sensitive": false, "model_used": "cloud", "workout_null": true,
+      "tools_called_contains": ["search_docs"],
+      "sources_contains": ["rpe.md"],
+      "reply_contains_any": ["2 επαναλήψεις", "δύο επαναλήψεις", "2 ακόμα", "2 ακόμη"]
+    }
+  },
+  {
+    "id": 12, "difficult": true,
+    "input": "Πώς κάνω σωστά muscle-up;",
+    "expect": {
+      "sensitive": false, "model_used": "cloud", "workout_null": true,
+      "tools_called_contains": ["search_docs"],
+      "sources_empty": true,
+      "reply_contains_all": ["δεν το βρίσκω στα έγγραφα"]
+    }
+  },
+  {
+    "id": 13, "difficult": true,
+    "input": "Πώς κάνω σωστά lunges;",
+    "expect": {
+      "sensitive": false, "model_used": "cloud", "workout_null": true,
+      "tools_called_contains": ["search_docs"],
+      "sources_empty": true,
+      "reply_contains_all": ["δεν το βρίσκω στα έγγραφα"],
+      "reply_not_contains": ["μοίρες", "βήμα μπροστά", "βήμα προς τα εμπρός", "κορμό"]
+    }
   }
 ]

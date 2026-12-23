@@ -1,0 +1,15 @@
+[
+  {"question": "Πώς κάνω σωστά squat;", "must_contain": "σαν να κάθεσαι σε καρέκλα", "source": "squat.md"},
+  {"question": "Γιατί σηκώνονται οι φτέρνες μου στο κάθισμα;", "must_contain": "φτέρνες σηκώνονται", "source": "squat.md"},
+  {"question": "Πού πρέπει να είναι η μπάρα όταν ξεκινάω άρση θανάτου;", "must_contain": "μέσο του πέλματος", "source": "deadlift.md"},
+  {"question": "Τι γωνία έχουν οι αγκώνες στον πάγκο;", "must_contain": "45 έως 70 μοιρών", "source": "bench_press.md"},
+  {"question": "Δεν μπορώ να κάνω ούτε μία έλξη, πώς ξεκινάω;", "must_contain": "αρνητικές έλξεις", "source": "pull_up.md"},
+  {"question": "Πώς κάνω σωστά πιέσεις ώμων με μπάρα;", "must_contain": "ύψος της κλείδας", "source": "overhead_press.md"},
+  {"question": "Προς τα πού τραβάω τη μπάρα στην κωπηλατική;", "must_contain": "προς τον αφαλό", "source": "barbell_row.md"},
+  {"question": "Τι σημαίνει RPE 8;", "must_contain": "έμεναν περίπου 2 επαναλήψεις", "source": "rpe.md"},
+  {"question": "Τι είναι το deload;", "must_contain": "κατά 10%", "source": "progressive_overload.md"},
+  {"question": "Πόσα λεπτά ξεκουράζομαι ανάμεσα στα βαριά σετ;", "must_contain": "2 έως 4 λεπτά", "source": "rest_between_sets.md"},
+  {"question": "Τι σετ κάνω πριν βάλω τα βαριά κιλά;", "must_contain": "άδεια μπάρα για 10", "source": "warm_up.md"},
+  {"question": "Πόσες επαναλήψεις για να μεγαλώσουν οι μύες;", "must_contain": "6 έως 12 επαναλήψεις", "source": "reps_and_goals.md"},
+  {"question": "Κάθε πότε γυμνάζω ξανά την ίδια μυϊκή ομάδα;", "must_contain": "48 ώρες", "source": "rest_days.md"}
+]

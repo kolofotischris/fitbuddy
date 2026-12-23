@@ -48,11 +48,16 @@ class Extraction(BaseModel):
                                                          "(π.χ. «deadlift», «πόδια»), αλλιώς null")
     one_rm: OneRMQuery | None = Field(default=None, description="Αν ρωτά για 1RM: βάρος και επαναλήψεις, αλλιώς null")
     wants_program: bool = Field(default=False, description="true αν ζητά πρόγραμμα προπόνησης για αρχάριους")
+    docs_question: str | None = Field(default=None, description="Αν ρωτά ΠΩΣ γίνεται μια άσκηση (τεχνική, λάθη) ή για αρχές "
+                                                                "προπόνησης (π.χ. RPE, διάλειμμα, ζέσταμα, υπερφόρτωση, ξεκούραση): "
+                                                                "η ερώτησή του καθαρά στα ελληνικά. Αλλιώς null")
 
 
 class Reply(BaseModel):
     """Βήμα 2 του agent: η απάντηση προς τον αθλητή, με βάση τα αποτελέσματα των εργαλείων."""
     reply: str = Field(description="Η απάντηση προς τον αθλητή, στα ελληνικά, σύντομη")
+    sources: list[str] = Field(default_factory=list, description="Τα «source» των documents από όπου βγήκε η απάντηση. "
+                                                                "Κενή λίστα αν δεν χρησιμοποιήθηκε κανένα")
 
 
 class ChatResponse(BaseModel):
@@ -63,6 +68,7 @@ class ChatResponse(BaseModel):
     reply: str
     tools_called: list[str] = Field(default_factory=list)
     workout: WorkoutLog | None = None
+    sources: list[str] = Field(default_factory=list)      # έγγραφα του knowledge/ (RAG)
 
 
 class ChatIn(BaseModel):

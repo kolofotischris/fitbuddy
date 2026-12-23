@@ -75,6 +75,7 @@
   td.none { color: var(--muted); }
   .saved { margin: 8px 0 0; font-size: .9rem; color: var(--local); display: flex; align-items: center; gap: 6px; }
   .saved.not { color: var(--warn); }
+  .sources { margin: -6px 0 14px; font-size: .9rem; opacity: .75; overflow-wrap: anywhere; }
 
   /* Η γραμμή «τι έκανε το chat»: ένα βήμα ανά κομμάτι, από αριστερά προς δεξιά */
   .route {
@@ -187,6 +188,10 @@
           <span class="f-name">Επόμενη προπόνηση</span>
           <span class="f-desc">Πρόταση φορτίου από το ιστορικό σου, με ήπια αύξηση</span>
           <span class="f-ex">Τι να κάνω στην επόμενη προπόνηση ποδιών;</span></button></li>
+        <li><button type="button" data-text="Πώς κάνω σωστά squat;">
+          <span class="f-name">Τεχνική και αρχές</span>
+          <span class="f-desc">Απαντήσεις από τα έγγραφα του FitBuddy, με την πηγή τους</span>
+          <span class="f-ex">Πώς κάνω σωστά squat;</span></button></li>
         <li><button type="button" data-text="Πονάει το γόνατό μου μετά τα squat, ζυγίζω 95 κιλά, τι να κάνω;">
           <span class="f-name">Προστασία απορρήτου</span>
           <span class="f-desc">Υγεία και σωματικά στοιχεία ελέγχονται πρώτα τοπικά και δεν φεύγουν ποτέ προς το cloud</span>
@@ -225,6 +230,7 @@ const TOOLS = {
   get_history: "Ιστορικό",
   suggest_next_load: "Αύξηση φορτίου",
   get_program: "Πρόγραμμα αρχαρίων",
+  search_docs: "Αναζήτηση στα έγγραφα",
 };
 // Ένα συνεπές σετ εικονιδίων: SVG 16x16, γραμμή 1.75
 const ICONS = {
@@ -320,6 +326,7 @@ function render(data) {
   const card = el("article", "msg bot");
   const body = el("div", "body");
   body.appendChild(el("p", "reply", data.reply));
+  if (data.sources && data.sources.length) body.appendChild(el("p", "sources", "Πηγή: " + data.sources.join(", ")));
   if (data.workout && data.workout.exercises.length) body.appendChild(workoutBlock(data));
   card.appendChild(body);
   card.appendChild(routeStrip(data));

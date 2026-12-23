@@ -8,7 +8,7 @@ Project για το μάθημα *AI for Developers* (ΚΕΔΙΒΙΜ ΟΠΑ). Ό
 
 - Scope: [Word](docs/Project_Scope_FitBuddy.docx) · [PDF](docs/Project_Scope_FitBuddy.pdf)
 - Τα αρχεία με λίγα λόγια: [docs/files.md](docs/files.md)
-- Stack: FastAPI · LiteLLM · Pydantic · Ollama (gemma3:4b) · Claude · SQLite · Docker Compose
+- Stack: FastAPI · LiteLLM · Pydantic · Ollama (gemma3:4b, embeddinggemma) · Claude · SQLite · Chroma · Docker Compose
 
 ## Κατάσταση
 
@@ -19,10 +19,21 @@ Project για το μάθημα *AI for Developers* (ΚΕΔΙΒΙΜ ΟΠΑ). Ό
 | 3 | Agent με εργαλεία (1RM, όγκος, βιβλιοθήκη ασκήσεων, ιστορικό SQLite, αύξηση φορτίου από κώδικα) | ✅ |
 | 4 | Eval set ≥10 δοκιμών με σκορ | ✅ |
 | 5 | Απλή σελίδα chat (http://localhost:8000/) | ✅ |
+| 6 | RAG: απαντήσεις για τεχνική και αρχές προπόνησης από 12 δικά μας έγγραφα, με πηγή | ✅ |
 
 Κάθε μήνυμα περνά **πρώτα** από τον έλεγχο απορρήτου (`privacy.py`), που τρέχει μόνο τοπικά: λέξεις-κλειδιά στον κώδικα και μετά το gemma3:4b. Αν το μήνυμα είναι ευαίσθητο, απαντά το gemma3:4b και το μήνυμα δεν φεύγει ποτέ προς το cloud. Αλλιώς απαντά το Claude. Αν ο τοπικός έλεγχος αποτύχει, το μήνυμα μένει τοπικά.
 
 Για τα μη ευαίσθητα μηνύματα δουλεύει ο **agent με εργαλεία**, σε τρία βήματα: (1) το μοντέλο διαβάζει το μήνυμα και το μετατρέπει σε δομημένα πεδία, (2) ο **κώδικας** διαλέγει και τρέχει τα εργαλεία (1RM, όγκος, αναζήτηση στη βιβλιοθήκη, ιστορικό SQLite, κανόνας αύξησης φορτίου +2,5 κιλά, σταθερά προγράμματα αρχαρίων), (3) το μοντέλο μόνο εξηγεί τα αποτελέσματα. Το μοντέλο δεν υπολογίζει ποτέ αριθμούς. Τα ευαίσθητα μηνύματα δεν περνούν από εργαλεία και δεν αποθηκεύονται.
+
+## RAG: απαντήσεις από έγγραφα
+
+Για ερωτήσεις τεχνικής («πώς κάνω σωστά squat») ή αρχών («τι σημαίνει RPE») ο agent καλεί το εργαλείο `search_docs` (`rag.py`):
+
+1. Τα 12 έγγραφα του `knowledge/` κόβονται σε κομμάτια, ένα ανά ενότητα, και γίνονται διανύσματα **τοπικά** με το embeddinggemma. Αποθηκεύονται στη βάση Chroma (`db/`).
+2. Η αναζήτηση είναι hybrid: με νόημα (vector) και με λέξεις (BM25). Επιστρέφει τα 4 πιο σχετικά κομμάτια.
+3. Το Claude απαντά **μόνο** από αυτά. Αν δεν υπάρχει απάντηση, γράφει «Δεν το βρίσκω στα έγγραφα.» Ο κώδικας κρατά στο πεδίο `sources` μόνο πηγές που βρήκε πράγματι η αναζήτηση.
+
+Τα ευαίσθητα μηνύματα δεν φτάνουν ποτέ στο RAG. Για νέο έγγραφο: προσθέστε ένα `.md` στο `knowledge/` και τρέξτε `python ingest.py`. Τα έγγραφα είναι συνθετικά, χωρίς ιατρικό περιεχόμενο.
 
 ## Τρόπος Α: Docker (το πιο απλό)
 
@@ -40,7 +51,7 @@ copy .env.example .env        (Linux/macOS: cp .env.example .env)
 docker compose up --build
 ```
 
-Την πρώτη φορά κατεβαίνει το gemma3:4b (~3 GB). Μετά ανοίξτε τη σελίδα chat στο http://localhost:8000/. Το Swagger είναι στο http://localhost:8000/docs → **POST /chat** → *Try it out*.
+Την πρώτη φορά κατεβαίνουν το image του Ollama (~3,5 GB), το gemma3:4b (~3 GB) και το embeddinggemma (~620 MB): περίπου 10 έως 15 λεπτά, ανάλογα με τη σύνδεση. Τις επόμενες ξεκινά σε λίγα δευτερόλεπτα. Το Docker χρειάζεται περίπου 6 GB ελεύθερη μνήμη. Μετά ανοίξτε τη σελίδα chat στο http://localhost:8000/. Το Swagger είναι στο http://localhost:8000/docs → **POST /chat** → *Try it out*.
 
 Οι εντολές του Τρόπου Β τρέχουν και μέσα στο container, με πρόθεμα `docker compose exec api`, σε δεύτερο terminal:
 
@@ -54,8 +65,8 @@ docker compose exec api python show_history.py
 
 ## Τρόπος Β: Τοπικά με Python
 
-1. Εργαλεία: Python 3.11+ και [Ollama](https://ollama.com). Στα Windows: `winget install -e --id Python.Python.3.13` και `winget install -e --id Ollama.Ollama`.
-2. Τοπικό μοντέλο (μία φορά): `ollama pull gemma3:4b`
+1. Εργαλεία: Python 3.11+ και [Ollama](https://ollama.com). Στα Windows: `winget install -e --id Python.Python.3.13` και `winget install -e --id Ollama.Ollama`. Η βάση Chroma χρειάζεται στα Windows και το Visual C++ Runtime (συχνά υπάρχει ήδη): `winget install -e --id Microsoft.VCRedist.2015+.x64`.
+2. Τοπικά μοντέλα (μία φορά): `ollama pull gemma3:4b` και `ollama pull embeddinggemma`
 3. Περιβάλλον:
    ```
    python -m venv .venv
@@ -70,7 +81,10 @@ docker compose exec api python show_history.py
    python ask.py "Ποιους μύες δουλεύει το deadlift;"                      (→ cloud)
    python ask.py "Πονάει το γόνατό μου μετά τα squat, ζυγίζω 95 κιλά"      (→ local)
    python ask.py "Ποιο είναι το 1RM μου αν σήκωσα 100 κιλά για 5;"         (→ εργαλείο 1RM)
-   python run_eval.py                (οι 10 δοκιμές του scope με σκορ, λίγα σεντ)
+   python ingest.py                  (τα έγγραφα του knowledge/ στη βάση του RAG)
+   python ask.py "Τι σημαίνει RPE 8;"                                      (→ έγγραφα, με πηγή)
+   python eval_retrieval.py --all    (βρίσκει η αναζήτηση το σωστό κομμάτι; κόστος 0)
+   python run_eval.py                (10 δοκιμές του scope και 3 του RAG, με σκορ, περίπου 1 σεντ)
    python samples.py                 (τα 20 φανταστικά μηνύματα σε πίνακα: local/cloud, intent, εργαλεία)
    python seed_history.py            (συνθετικό ιστορικό: squat 3x8 με 80)
    python ask.py "Τι να κάνω στην επόμενη προπόνηση ποδιών;"               (→ 82,5 κιλά)
@@ -88,12 +102,14 @@ docker compose exec api python show_history.py
 - Την πρώτη κλήση μετά από ηρεμία το μοντέλο φορτώνεται ξανά στη μνήμη και αργεί περισσότερο.
 - Το `run_eval.py` μετρά τον συνολικό χρόνο κάθε μηνύματος και ειδοποιεί αν ξεπεραστούν οι στόχοι του scope (cloud < 5s, local < 15s).
 
-Μετρήσεις από το `python run_eval.py --repeat 3` (30 μηνύματα, όλα σωστά: 159/159 έλεγχοι, 0,77 σεντ ανά μήνυμα), συνολικός χρόνος με τον τοπικό έλεγχο. Ο στόχος του scope (< 5 s) πιάνεται οριακά: η πλειονότητα των μηνυμάτων βγαίνει 5 έως 7 s.
+Μετρήσεις από το `python run_eval.py --repeat 3` πριν το RAG (30 μηνύματα, όλα σωστά: 159/159 έλεγχοι, περίπου 0,08 σεντ ανά μήνυμα), συνολικός χρόνος με τον τοπικό έλεγχο. Ο στόχος του scope (< 5 s) πιάνεται οριακά: η πλειονότητα των μηνυμάτων βγαίνει 5 έως 7 s.
 
 | Περιβάλλον | cloud (ανά μήνυμα) | local (ανά μήνυμα) |
 |---|---|---|
 | Ollama εφαρμογής (Windows) | 5 έως 7 s τυπικά (8,4 s το χειρότερο· η πρώτη κλήση, με φόρτωση μοντέλου, 22 s) | κάτω από το όριο των 15 s |
-| Docker (CPU) | δεν έχει μετρηθεί· αισθητά πιο αργό, γιατί το Ollama τρέχει μόνο σε CPU | δεν έχει μετρηθεί |
+| Docker (μόνο CPU, 20 νήματα) | 6 έως 11 s, και οι 13 δοκιμές σωστές (75/75) | 6 s (η πρώτη κλήση, με φόρτωση μοντέλου, 16 s) |
+
+Μετά το RAG, σε 3 εκτελέσεις των 13 δοκιμών: 225/225 έλεγχοι, περίπου 0,1 σεντ ανά μήνυμα. Οι ερωτήσεις που ψάχνουν στα έγγραφα θέλουν 3 έως 11 s (4 μεμονωμένες ερωτήσεις στη σελίδα chat, με GPU), γιατί προστίθεται η αναζήτηση. Η αναζήτηση μόνη της (`eval_retrieval.py`, hybrid): 13/13 στα 4 πρώτα, 10/13 στην πρώτη θέση.
 
 ## Ρυθμίσεις: settings.env και .env
 
@@ -114,10 +130,14 @@ docker compose exec api python show_history.py
 | privacy.py | `check_sensitive`: είναι το μήνυμα ευαίσθητο; Μόνο τοπικά (λέξεις-κλειδιά + gemma3:4b) |
 | tools.py | Τα εργαλεία: αναζήτηση ασκήσεων, 1RM, όγκος, κανόνας αύξησης φορτίου, προγράμματα |
 | history.py | Το ιστορικό προπονήσεων σε SQLite |
+| rag.py | Το RAG: κομμάτια, embeddings, βάση Chroma, αναζήτηση |
+| ingest.py | Περνά τα έγγραφα του `knowledge/` στη βάση |
+| knowledge/ | 12 σύντομα συνθετικά έγγραφα (τεχνική και αρχές προπόνησης) |
+| eval_retrieval.py, rag_cases.json | Μετρούν αν η αναζήτηση βρίσκει το σωστό κομμάτι |
 | seed_history.py | Συνθετικό ιστορικό για δοκιμή |
 | show_history.py | Τυπώνει τον πίνακα `sets` της βάσης |
 | fitbuddy.py | `chat`: έλεγχος απορρήτου → local ή cloud (agent με εργαλεία) → ChatResponse |
-| eval_cases.json | Οι 10 δοκιμές του scope με μετρήσιμα αναμενόμενα |
+| eval_cases.json | Οι 10 δοκιμές του scope και 3 του RAG με μετρήσιμα αναμενόμενα |
 | run_eval.py | Τρέχει τις δοκιμές και δίνει σκορ, χρόνο και κόστος (`--only`, `--repeat`, `--model`) |
 | samples.py | Στέλνει τα ~20 μηνύματα του `samples/messages.txt` και δείχνει πίνακα (local/cloud, intent, εργαλεία) |
 | samples/messages.txt | 20 φανταστικά μηνύματα αθλητών |
@@ -131,6 +151,7 @@ docker compose exec api python show_history.py
 | test_schemas.py | Δοκιμές σχημάτων χωρίς μοντέλο |
 | test_privacy.py | Δοκιμές του ελέγχου απορρήτου χωρίς μοντέλο |
 | test_tools.py | Δοκιμές των εργαλείων, του ιστορικού και του agent χωρίς μοντέλο |
+| test_rag.py | Δοκιμές του RAG χωρίς μοντέλο |
 | test_eval.py | Δοκιμές του ελέγχου του eval χωρίς μοντέλο |
 | Dockerfile, docker-compose.yml | api + ollama |
 

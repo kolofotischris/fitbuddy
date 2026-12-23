@@ -11,6 +11,7 @@ credentials*.json
 *.db
 *.sqlite
 *.sqlite3
+db/
 data/private/
 data/real/
 logs/

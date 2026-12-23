@@ -4,3 +4,5 @@ pydantic
 fastapi
 uvicorn
 pytest
+chromadb
+rank-bm25

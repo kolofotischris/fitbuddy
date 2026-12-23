@@ -16,10 +16,12 @@ MODEL_CLOUD = os.getenv("MODEL", "anthropic/claude-haiku-5-5")
 MODEL_LOCAL = os.getenv("MODEL_LOCAL", "ollama_chat/gemma3:4b")
 
 
-def ask_structured(messages, schema, model):
+def ask_structured(messages, schema, model, temperature=None):
     """Επιστρέφει (αντικείμενο του schema, δευτερόλεπτα, κόστος σε $)."""
     messages = list(messages)
     extra = {}
+    if temperature is not None:
+        extra["temperature"] = temperature
     if model.startswith("ollama"):
         # Τοπικά: http://localhost:11434 · στο docker-compose: http://ollama:11434
         extra["api_base"] = os.getenv("OLLAMA_API_BASE", "http://localhost:11434")

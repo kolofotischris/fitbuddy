@@ -1,10 +1,10 @@
-"""Βήμα 4: τρέχει τις 10 δοκιμές του scope (eval_cases.json) και δίνει σκορ.
+"""Τρέχει τις 10 δοκιμές του scope και 3 για το RAG (eval_cases.json) και δίνει σκορ.
 
 Κάθε δοκιμή έχει πολλούς μικρούς ελέγχους (intent, sensitive, model_used, πεδία του workout, εργαλεία που
 κλήθηκαν, αριθμός στην απάντηση...). Το σκορ είναι: ελέγχοι που πέρασαν / όλοι οι έλεγχοι.
 Κάθε δοκιμή τρέχει με δική της προσωρινή βάση ιστορικού: το αληθινό σου ιστορικό δεν πειράζεται.
 
-Χρήση:  python run_eval.py                  (και οι 10 δοκιμές)
+Χρήση:  python run_eval.py                  (όλες οι δοκιμές)
         python run_eval.py --only 5         (μόνο η δοκιμή 5)
         python run_eval.py --repeat 3       (κάθε δοκιμή 3 φορές: τα μοντέλα δεν απαντούν πάντα ίδια)
         python run_eval.py --model anthropic/claude-sonnet-5-5   (άλλο cloud μοντέλο)
@@ -61,6 +61,11 @@ def check_case(expect, r):
 
     for tool in expect.get("tools_called_contains", []):
         add(f"εργαλείο {tool}", tool in r.tools_called, f"κλήθηκαν {r.tools_called}")
+
+    for source in expect.get("sources_contains", []):
+        add(f"πηγή {source}", source in r.sources, f"πηγές {r.sources}")
+    if expect.get("sources_empty"):
+        add("χωρίς πηγή", not r.sources, f"πηγές {r.sources}")
 
     reply = normalize(r.reply)
     for word in expect.get("reply_contains_all", []):

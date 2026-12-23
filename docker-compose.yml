@@ -13,7 +13,7 @@ services:
       timeout: 5s
       retries: 20
 
-  # Κατεβάζει μία φορά το gemma3:4b (~3 GB) και τερματίζει.
+  # Κατεβάζει μία φορά το gemma3:4b (~3 GB) και το embeddinggemma (~620 MB) και τερματίζει.
   ollama-pull:
     image: ollama/ollama
     depends_on:
@@ -21,11 +21,13 @@ services:
         condition: service_healthy
     environment:
       - OLLAMA_HOST=ollama:11434
-    entrypoint: ["ollama", "pull", "gemma3:4b"]
+    entrypoint: ["sh", "-c", "ollama pull gemma3:4b && ollama pull embeddinggemma"]
     restart: "no"
 
   api:
     build: .
+    # Πρώτα τα έγγραφα στη βάση του RAG (λίγα δευτερόλεπτα), μετά το API.
+    command: ["sh", "-c", "python ingest.py; exec uvicorn app:app --host 0.0.0.0 --port 8000"]
     ports:
       - "8000:8000"
     env_file:
@@ -35,6 +37,7 @@ services:
     environment:
       - OLLAMA_API_BASE=http://ollama:11434
       - FITBUDDY_DB=/app/db/fitbuddy.db   # το ιστορικό (SQLite) μένει στο volume
+      - FITBUDDY_RAG_DB=/app/db/rag       # η βάση των εγγράφων (Chroma)
     volumes:
       - fitbuddy_db:/app/db
     depends_on:

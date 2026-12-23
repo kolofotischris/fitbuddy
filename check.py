@@ -6,7 +6,7 @@ import os
 import importlib
 import urllib.request
 
-for name in ["litellm", "dotenv", "pydantic", "fastapi", "uvicorn", "pytest"]:
+for name in ["litellm", "dotenv", "pydantic", "fastapi", "uvicorn", "pytest", "chromadb", "rank_bm25"]:
     try:
         importlib.import_module(name)
         print("[OK]       πακέτο", name)
@@ -29,6 +29,14 @@ try:
     print(f"[OK]       Ollama στο {ollama}")
 except Exception:
     print(f"[ΠΡΟΣΟΧΗ]  το Ollama δεν απαντά στο {ollama}: ανοίξτε την εφαρμογή Ollama")
+
+try:
+    import rag
+    found = rag.search_docs("Τι σημαίνει RPE;", k=1)
+    print(f"[OK]       RAG: {rag.EMBED_MODEL}, «Τι σημαίνει RPE;» → {found[0]['source']}")
+except Exception as e:
+    print(f"[ΠΡΟΣΟΧΗ]  RAG: {type(e).__name__}: {str(e).splitlines()[0][:120]}")
+    print("           → ollama pull embeddinggemma, και στα Windows το Visual C++ Runtime (README, Τρόπος Β)")
 
 print(f"[INFO]      cloud: {MODEL_CLOUD} | local: {MODEL_LOCAL}")
 # Μόνο τοπικές κλήσεις εδώ (κόστος 0). Το Claude το δοκιμάζετε με το ask.py.
